@@ -1,0 +1,72 @@
+{
+  "kind": "spec_vs_diff_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-17T00:19:21.700Z",
+  "summary": "Most core requirements appear implemented: Internet Identity-based gating for the generator page, simulated .webm generation with prompt text, authenticated-only access to generator (and thus download/share), social sharing options, a coherent coral/orange theme, navigation structure, and backend persistence of per-user video metadata history. A few additions (user profiles/profile setup modal, access-control initialization via secret token, and a branded footer link) were not requested. The required image assets are not evidenced in the provided diff summary.",
+  "missing_requirements": [
+    {
+      "requirement": "Provide required image assets: app logo mark (app-logo.dim_512x512.png), hero illustration (hero-illustration.dim_1400x800.png), and favicon (favicon.dim_64x64.png).",
+      "reason": "No image asset files are shown in the diff summary; added files shown are code only. Omitted-file list is not detailed enough to confirm these assets were added.",
+      "evidence": [
+        "File diff summary shows only code additions; no image paths listed"
+      ]
+    }
+  ],
+  "hallucinated_features": [
+    {
+      "description": "User profile creation/storage and mandatory profile setup modal (name prompt) for authenticated users.",
+      "reason": "BuildRequest did not request user profiles or a profile setup flow; it only required II auth gating, generation, download gating, sharing, theming, navigation, and video history metadata.",
+      "evidence": [
+        "backend/main.mo (UserProfile type and get/save profile methods)",
+        "frontend/src/components/auth/ProfileSetup.tsx",
+        "frontend/src/pages/GeneratorPage.tsx (profile check + ProfileSetup modal)"
+      ]
+    },
+    {
+      "description": "Backend access-control initialization using a secret URL parameter (caffeineAdminToken) and authorization mixins/permissions checks for all backend methods.",
+      "reason": "BuildRequest constraints require a single Motoko actor but did not request an admin-token bootstrap or a custom access-control framework; this is additional behavior beyond specified requirements.",
+      "evidence": [
+        "frontend/src/hooks/useActor.ts (getSecretParameter('caffeineAdminToken') and actor._initializeAccessControlWithSecret(adminToken))",
+        "backend/main.mo (MixinAuthorization/access-control permission gating)"
+      ]
+    },
+    {
+      "description": "Footer marketing link and branding attribution to caffeine.ai with tracking parameters.",
+      "reason": "Not requested as part of navigation/page structure requirements; adds external link/branding not specified.",
+      "evidence": [
+        "frontend/src/components/layout/Footer.tsx"
+      ]
+    }
+  ],
+  "confidence": 0.72,
+  "changed_files": [
+    "all_files_summary.json",
+    "backend/main.mo",
+    "frontend-file-summaries.txt",
+    "frontend/index.css",
+    "frontend/index.html",
+    "frontend/src/App.tsx",
+    "frontend/src/components/auth/LoginButton.tsx",
+    "frontend/src/components/auth/ProfileSetup.tsx",
+    "frontend/src/components/auth/RequireAuth.tsx",
+    "frontend/src/components/generator/DownloadButton.tsx",
+    "frontend/src/components/generator/PromptForm.tsx",
+    "frontend/src/components/generator/SharePanel.tsx",
+    "frontend/src/components/generator/VideoHistory.tsx",
+    "frontend/src/components/generator/VideoPreview.tsx",
+    "frontend/src/components/layout/AppLayout.tsx",
+    "frontend/src/components/layout/Footer.tsx",
+    "frontend/src/components/layout/HeaderNav.tsx",
+    "frontend/src/hooks/useActor.ts",
+    "frontend/src/hooks/useInternetIdentity.ts",
+    "frontend/src/hooks/useQueries.ts",
+    "frontend/src/hooks/useSimulatedVideoGenerator.ts",
+    "frontend/src/index.css",
+    "frontend/src/main.tsx",
+    "frontend/src/pages/GeneratorPage.tsx",
+    "frontend/src/pages/LandingPage.tsx",
+    "frontend/src/utils/urlParams.ts",
+    "frontend/tailwind.config.js",
+    "project_state.json"
+  ]
+}

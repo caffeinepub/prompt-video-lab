@@ -1,0 +1,112 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 3,
+  "summary": "Website for a free AI video generator with simulated (placeholder) video generation from prompts, requiring login for generation/download, unlimited free creations, and social sharing uploads.",
+  "architectural_notes": [
+    "No external AI video-generation API is available; video generation will be simulated with placeholder output."
+  ],
+  "known_issues": [],
+  "isFixRequest": false,
+  "imageRequirements": "## Required Images\n- App logo mark, modern and minimal (app-logo.dim_512x512.png)\n- Hero illustration featuring abstract video frames and prompt-to-video concept (hero-illustration.dim_1400x800.png)\n- Favicon icon derived from the logo mark (favicon.dim_64x64.png)",
+  "existing_features": [
+    {
+      "id": "feature-implement-internet-identity-authentication-and-use-it-to-gate-access-to-the-video-generation-page-so-only-logged-in-users-can-open-and-use-the-generator",
+      "title": "Implement Internet Identity authentication and use it to gate access to the video-generation page so only logged-in users can open and use the generator.",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-a-video-generation-page-that-accepts-a-text-prompt-and-produces-a-simulated-placeholder-short-video-file-derived-from-the-prompt-e-g-a-generated-clip-showing-the-prompt-text-and-simple-animated-background-without-calling-any-external-video-generation-api",
+      "title": "Create a video-generation page that accepts a text prompt and produces a simulated (placeholder) short video file derived from the prompt (e.g., a generated clip showing the prompt text and simple animated background), without calling any external video-generation API.",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-ensure-the-download-button-for-the-generated-video-is-available-only-to-authenticated-users-and-is-shown-on-the-video-generation-page",
+      "title": "Ensure the Download button for the generated video is available only to authenticated users and is shown on the video-generation page.",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-allow-authenticated-users-to-create-unlimited-simulated-videos-for-free-no-usage-caps-credits-paywalls-or-enforced-quotas",
+      "title": "Allow authenticated users to create unlimited simulated videos for free (no usage caps, credits, paywalls, or enforced quotas).",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-provide-social-sharing-upload-options-for-generated-videos-via-user-initiated-sharing-flows-e-g-web-share-api-when-available-and-or-share-links-plus-a-download-then-upload-workflow-to-cover-multiple-social-platforms-without-direct-api-based-posting",
+      "title": "Provide social sharing/upload options for generated videos via user-initiated sharing flows (e.g., Web Share API when available, and/or share links plus a ‘Download then upload’ workflow) to cover multiple social platforms without direct API-based posting.",
+      "reqIds": [
+        "REQ-6"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-a-coherent-distinctive-visual-theme-for-the-app-colors-typography-spacing-component-styling-and-apply-it-consistently-across-the-landing-and-generator-experiences",
+      "title": "Create a coherent, distinctive visual theme for the app (colors, typography, spacing, component styling) and apply it consistently across the landing and generator experiences.",
+      "reqIds": [
+        "REQ-7"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-basic-navigation-and-page-structure-a-public-landing-page-describing-the-product-and-a-protected-generator-page-include-clear-calls-to-action-to-sign-in-and-start-generating",
+      "title": "Add basic navigation and page structure: a public landing page describing the product, and a protected generator page; include clear calls-to-action to sign in and start generating.",
+      "reqIds": [
+        "REQ-8"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Simulated AI video generator page that creates a placeholder video based on a text prompt",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-2",
+      "summary": "User authentication (sign up/login) required to access video generation",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "Download button on the video generation page available only to logged-in users",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-4",
+      "summary": "Allow logged-in users to create unlimited videos for free",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-5",
+      "summary": "Upload/share generated videos to different social media platforms",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-10",
+      "summary": "Add a lightweight backend feature to persist per-user video generation history metadata (e.g., prompt text, timestamps, and a client-side reference such as a local ID), without storing large video binary blobs on the canister.",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "status": "pending"
+    }
+  ],
+  "projectName": "Prompt Video Studio",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

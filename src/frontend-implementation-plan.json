@@ -1,0 +1,213 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Prompt Video Studio — Frontend implementation plan",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "summary": "Add Internet Identity sign-in/out UI and protect the generator route so only authenticated users can access generation controls.",
+      "acceptanceCriteria": [
+        "When the user is not authenticated, attempting to navigate to the video-generation page shows a clear prompt to sign in and does not expose generation controls.",
+        "When the user authenticates successfully, they can access the video-generation page without errors.",
+        "The authentication state is reflected in the UI (e.g., sign-in/sign-out controls and current session status)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/auth/LoginButton.tsx",
+          "operation": "create",
+          "description": "Create a reusable Login/Logout button using the selected authorization component pattern via the existing useInternetIdentity hook; clear React Query cache on logout per component guidance. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/auth/RequireAuth.tsx",
+          "operation": "create",
+          "description": "Create a route-guard component that checks useInternetIdentity identity state and, when unauthenticated, renders an access prompt (no generator controls) with a sign-in CTA. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "create",
+          "description": "Add app routing and layout wiring: public landing route and protected generator route wrapped with RequireAuth; include header auth controls using LoginButton. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/hooks/useAuthStatus.ts",
+          "operation": "create",
+          "description": "Add a small helper hook to normalize auth state for UI (e.g., isAuthenticated, isInitializing) based on useInternetIdentity to avoid guard/prompt flashes. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "summary": "Implement a protected video-generation page that turns a text prompt into a simulated, locally-generated short .webm preview without external AI/video APIs.",
+      "acceptanceCriteria": [
+        "The page includes a prompt input, a Generate action, and a preview player for the simulated output.",
+        "Generating produces a downloadable video file (e.g., .webm) that contains visible prompt-derived content (at minimum the prompt text).",
+        "No external third-party AI/video API endpoints are required for the simulation to work."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/GeneratorPage.tsx",
+          "operation": "create",
+          "description": "Create the generator page UI: prompt input, Generate button, progress/disabled states, and a video preview player bound to the simulated output; ensure generation controls are only rendered for authenticated users (guard should already enforce). Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/hooks/useSimulatedVideoGenerator.ts",
+          "operation": "create",
+          "description": "Implement client-side simulated video creation using Canvas + MediaRecorder to render prompt text over a simple animated background and produce a .webm Blob and object URL; no external services. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/generator/PromptForm.tsx",
+          "operation": "create",
+          "description": "Extract prompt input + Generate action into a focused component (optionally using shadcn-ui input/button styling) used by GeneratorPage. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/generator/VideoPreview.tsx",
+          "operation": "create",
+          "description": "Create a preview component for the generated .webm (video element, basic metadata display like duration/size if available). Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wire the GeneratorPage route into the app router and ensure it is reachable via navigation. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "summary": "Gate the Download control so only authenticated users can download the generated video, and keep it only on the generator page.",
+      "acceptanceCriteria": [
+        "When logged out, the Download control is hidden or disabled and the UI explains that login is required to download.",
+        "When logged in and a video has been generated, a Download button is enabled and downloads the generated video file.",
+        "The Download button is present only on the video-generation page (not globally across unrelated pages)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/generator/DownloadButton.tsx",
+          "operation": "create",
+          "description": "Create a download control that is enabled only when authenticated and a generated Blob is present; when unauthenticated, show a clear inline message instead of enabling download. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/GeneratorPage.tsx",
+          "operation": "modify",
+          "description": "Render DownloadButton only within the generator experience and connect it to the generated video Blob/object URL; ensure logged-out state message matches acceptance criteria. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "summary": "Ensure the UI supports unlimited free simulated generations for authenticated users (no caps, credits, or paywalls).",
+      "acceptanceCriteria": [
+        "There is no UI that indicates credit limits or paid tiers.",
+        "There is no backend logic that blocks generation based on counts/time/plan.",
+        "A logged-in user can generate multiple videos in a row without being blocked."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/GeneratorPage.tsx",
+          "operation": "modify",
+          "description": "Ensure the Generate flow allows repeated runs without any quota/credits UI: reset state per run, keep prior outputs optionally as a local-only list, and avoid any paywall messaging. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/generator/GenerationHistoryLocal.tsx",
+          "operation": "create",
+          "description": "Optional local-only history list (in-memory for the session) to demonstrate multiple generations in a row without limits; must not imply quotas/credits. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-6",
+      "summary": "Add social sharing options for generated videos using Web Share when available and manual/share-link guidance for multiple platforms without OAuth or direct API posting.",
+      "acceptanceCriteria": [
+        "After a video is generated (and the user is logged in), the UI offers sharing options for multiple platforms (at least 3) and/or a Web Share option when supported.",
+        "If direct uploading is not technically possible without third-party APIs, the UI clearly guides the user to download and then upload manually.",
+        "Sharing actions do not require any third-party OAuth or social-media API keys."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/generator/SharePanel.tsx",
+          "operation": "create",
+          "description": "Create a share panel shown after generation for authenticated users: attempt Web Share API with the generated file when supported; otherwise provide at least 3 platform share links (e.g., X, Facebook, LinkedIn) plus clear “Download then upload” guidance for platforms that require manual upload (e.g., Instagram/TikTok). Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/GeneratorPage.tsx",
+          "operation": "modify",
+          "description": "Render SharePanel only when authenticated and a video has been generated; connect it to the generated Blob/object URL and ensure no third-party OAuth/API keys are used. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-7",
+      "summary": "Create and apply a distinctive, consistent visual theme across landing and generator pages (avoid blue/purple-dominant palette).",
+      "acceptanceCriteria": [
+        "The app has a consistent theme applied across pages (backgrounds, typography scale, button styles, card styles).",
+        "The theme is not the default unstyled look and avoids a blue/purple dominant palette unless explicitly chosen by the user (not requested here)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/index.css",
+          "operation": "create",
+          "description": "Add global styling/theme tokens (typography scale, spacing, backgrounds, buttons/cards) using a distinctive palette that is not blue/purple-dominant; ensure styles apply across all pages. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/layout/AppLayout.tsx",
+          "operation": "create",
+          "description": "Create a shared layout wrapper (header/nav + main container + footer) applying consistent spacing and themed surfaces; used by both landing and generator pages. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wrap routed pages in AppLayout to ensure the theme and page structure are consistently applied. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-8",
+      "summary": "Add public landing page and protected generator page with clear navigation and CTAs to sign in and start generating.",
+      "acceptanceCriteria": [
+        "There is a public landing/home page accessible without login.",
+        "There is a generator page that is protected and redirects/prompts for login when unauthenticated.",
+        "Navigation includes a clear route to ‘Generate’ and authentication controls."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/LandingPage.tsx",
+          "operation": "create",
+          "description": "Create a public landing page describing Prompt Video Studio with clear CTAs: Sign in and Start generating; include hero illustration and product highlights. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/layout/HeaderNav.tsx",
+          "operation": "create",
+          "description": "Create a header navigation component with links to Landing and Generate and authentication controls using LoginButton; ensure Generate is visually emphasized as a CTA. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Add route registrations for LandingPage and GeneratorPage, wire navigation, and ensure generator route is protected via RequireAuth. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/index.html",
+          "operation": "modify",
+          "description": "Wire favicon asset by adding a link tag referencing frontend/public/assets/generated/favicon.dim_64x64.png and ensure page metadata/title remains correct."
+        },
+        {
+          "path": "frontend/src/pages/LandingPage.tsx",
+          "operation": "modify",
+          "description": "Use generated marketing assets in the landing UI: frontend/public/assets/generated/app-logo.dim_512x512.png and frontend/public/assets/generated/hero-illustration.dim_1400x800.png. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/public/assets/generated/app-logo.dim_512x512.png",
+          "operation": "create",
+          "description": "Add generated asset file to the project at the specified path for use in the landing/header branding."
+        },
+        {
+          "path": "frontend/public/assets/generated/hero-illustration.dim_1400x800.png",
+          "operation": "create",
+          "description": "Add generated asset file to the project at the specified path for use in the landing hero section."
+        },
+        {
+          "path": "frontend/public/assets/generated/favicon.dim_64x64.png",
+          "operation": "create",
+          "description": "Add generated asset file to the project at the specified path for use as the site favicon."
+        }
+      ]
+    }
+  ]
+}

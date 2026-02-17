@@ -1,0 +1,183 @@
+{
+  "kind": "build_request",
+  "title": "Simulated AI Video Generator with Internet Identity login, protected download, and social sharing",
+  "projectName": "Prompt Video Studio",
+  "priority": "normal",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "Implement Internet Identity authentication and use it to gate access to the video-generation page so only logged-in users can open and use the generator.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-2",
+          "msg-8",
+          "msg-14"
+        ],
+        "quotes": [
+          "Only logged user it should available in video generation page",
+          "Download button  open tp everyone no",
+          "With simulated video generator"
+        ]
+      },
+      "acceptanceCriteria": [
+        "When the user is not authenticated, attempting to navigate to the video-generation page shows a clear prompt to sign in and does not expose generation controls.",
+        "When the user authenticates successfully, they can access the video-generation page without errors.",
+        "The authentication state is reflected in the UI (e.g., sign-in/sign-out controls and current session status)."
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "text": "Create a video-generation page that accepts a text prompt and produces a simulated (placeholder) short video file derived from the prompt (e.g., a generated clip showing the prompt text and simple animated background), without calling any external video-generation API.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-12",
+          "msg-14"
+        ],
+        "quotes": [
+          "I don't have any",
+          "With simulated video generator"
+        ]
+      },
+      "acceptanceCriteria": [
+        "The page includes a prompt input, a Generate action, and a preview player for the simulated output.",
+        "Generating produces a downloadable video file (e.g., .webm) that contains visible prompt-derived content (at minimum the prompt text).",
+        "No external third-party AI/video API endpoints are required for the simulation to work."
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "text": "Ensure the Download button for the generated video is available only to authenticated users and is shown on the video-generation page.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-2",
+          "msg-8"
+        ],
+        "quotes": [
+          "Only logged user it should available in video generation page",
+          "Download button  open tp everyone no"
+        ]
+      },
+      "acceptanceCriteria": [
+        "When logged out, the Download control is hidden or disabled and the UI explains that login is required to download.",
+        "When logged in and a video has been generated, a Download button is enabled and downloads the generated video file.",
+        "The Download button is present only on the video-generation page (not globally across unrelated pages)."
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "text": "Allow authenticated users to create unlimited simulated videos for free (no usage caps, credits, paywalls, or enforced quotas).",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-2"
+        ],
+        "quotes": [
+          "user should be create unlimited video for free"
+        ]
+      },
+      "acceptanceCriteria": [
+        "There is no UI that indicates credit limits or paid tiers.",
+        "There is no backend logic that blocks generation based on counts/time/plan.",
+        "A logged-in user can generate multiple videos in a row without being blocked."
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "text": "Add a lightweight backend feature to persist per-user video generation history metadata (e.g., prompt text, timestamps, and a client-side reference such as a local ID), without storing large video binary blobs on the canister.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-2",
+          "msg-14"
+        ],
+        "quotes": [
+          "Only logged user it should available in video generation page",
+          "With simulated video generator"
+        ]
+      },
+      "acceptanceCriteria": [
+        "The backend exposes methods to add and list a user’s generated-video history entries keyed by the authenticated principal.",
+        "History entries store metadata only (prompt and timestamps at minimum) and do not store video bytes.",
+        "The frontend can display a basic history list for the logged-in user on the generator page (or a dedicated history section)."
+      ]
+    },
+    {
+      "id": "REQ-6",
+      "text": "Provide social sharing/upload options for generated videos via user-initiated sharing flows (e.g., Web Share API when available, and/or share links plus a ‘Download then upload’ workflow) to cover multiple social platforms without direct API-based posting.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-2"
+        ],
+        "quotes": [
+          "can upload to different social media"
+        ]
+      },
+      "acceptanceCriteria": [
+        "After a video is generated (and the user is logged in), the UI offers sharing options for multiple platforms (at least 3) and/or a Web Share option when supported.",
+        "If direct uploading is not technically possible without third-party APIs, the UI clearly guides the user to download and then upload manually.",
+        "Sharing actions do not require any third-party OAuth or social-media API keys."
+      ]
+    },
+    {
+      "id": "REQ-7",
+      "text": "Create a coherent, distinctive visual theme for the app (colors, typography, spacing, component styling) and apply it consistently across the landing and generator experiences.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-15"
+        ],
+        "quotes": [
+          "Start now"
+        ]
+      },
+      "acceptanceCriteria": [
+        "The app has a consistent theme applied across pages (backgrounds, typography scale, button styles, card styles).",
+        "The theme is not the default unstyled look and avoids a blue/purple dominant palette unless explicitly chosen by the user (not requested here)."
+      ]
+    },
+    {
+      "id": "REQ-8",
+      "text": "Add basic navigation and page structure: a public landing page describing the product, and a protected generator page; include clear calls-to-action to sign in and start generating.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-2",
+          "msg-15"
+        ],
+        "quotes": [
+          "Only logged user it should available in video generation page",
+          "Start now"
+        ]
+      },
+      "acceptanceCriteria": [
+        "There is a public landing/home page accessible without login.",
+        "There is a generator page that is protected and redirects/prompts for login when unauthenticated.",
+        "Navigation includes a clear route to ‘Generate’ and authentication controls."
+      ]
+    }
+  ],
+  "constraints": [
+    "Backend must remain a single Motoko actor (no additional backend services).",
+    "Do not depend on any external video-generation provider/API (simulation only).",
+    "Do not implement third-party social media authentication or direct API posting; use share links/Web Share/manual upload guidance instead.",
+    "Frontend files listed as immutable by the platform must not be edited directly; compose new components/pages around them."
+  ],
+  "nonGoals": [
+    "Real AI video generation using external providers.",
+    "Storing or serving large video files from the canister backend.",
+    "Real-time collaboration/chat or WebSocket features.",
+    "Paid plans, credits, subscriptions, or Stripe payments."
+  ],
+  "imageRequirements": {
+    "required": [
+      "App logo mark, modern and minimal (app-logo.dim_512x512.png)",
+      "Hero illustration featuring abstract video frames and prompt-to-video concept (hero-illustration.dim_1400x800.png)",
+      "Favicon icon derived from the logo mark (favicon.dim_64x64.png)"
+    ],
+    "edits": []
+  }
+}
